@@ -2,21 +2,21 @@
 
 ## 1. Project Overview
 
-This project aims to develop an end-to-end Machine Learning solution on Microsoft Azure to predict future electricity consumption using historical data.
+This project aims to develop an end-to-end Machine Learning solution using Microsoft Azure to predict future electricity consumption based on historical data.
 
-The project combines Data Engineering and Machine Learning concepts, covering the entire workflow from data ingestion and storage to data preprocessing, model training, evaluation, and inference.
+The project combines Data Engineering and Machine Learning, covering data ingestion, storage, preprocessing, feature engineering, model training, evaluation, and inference.
 
 We use a Linear Regression model to predict electricity consumption based on temporal features.
 
 ## 2. Project Objectives
 
-- Automate data ingestion using Azure Data Factory.
-- Store and organize data using Azure Data Lake Storage Gen2.
-- Explore, clean, and prepare historical data.
+- Automate data ingestion.
+- Store and organize data in the cloud.
+- Clean and prepare historical data.
 - Apply feature engineering.
 - Train and evaluate a regression model.
-- Register and manage the trained model.
-- Create an inference pipeline for new predictions.
+- Register and reuse the trained model.
+- Create an inference pipeline for future predictions.
 
 ## 3. Technologies Used
 
@@ -28,7 +28,7 @@ We use a Linear Regression model to predict electricity consumption based on tem
 | Azure Machine Learning | Machine Learning lifecycle management |
 | Azure ML Designer | Visual pipeline development |
 | Python | Data processing |
-| Pandas | Data manipulation and analysis |
+| Pandas | Data manipulation |
 | Jupyter Notebook | Data exploration and experimentation |
 | Linear Regression | Electricity consumption prediction |
 
@@ -56,13 +56,7 @@ Data Asset
 Azure ML Designer
         |
         v
-Data Preprocessing
-        |
-        v
-Feature Engineering
-        |
-        v
-Model Training and Evaluation
+Training Pipeline
         |
         v
 Model Registration
@@ -74,12 +68,6 @@ Inference Pipeline
 Electricity Consumption Prediction
 ```
 
-**Image 01 — Project Architecture**
-
-> Add an architecture diagram showing all Azure services and the data flow between them.
-
-![Project Architecture](pics/01-architecture.png)
-
 ## 5. Dataset
 
 The dataset contains historical electricity consumption observations.
@@ -87,57 +75,41 @@ The dataset contains historical electricity consumption observations.
 - Number of rows: 145,362
 - Number of columns: 2
 - File format: CSV
-- Problem type: Time Series Forecasting / Regression
+- Problem type: Time Series Forecasting
 
 | Column | Description |
 |---|---|
 | Datetime | Date and time of the observation |
 | PJME_MW | Electrical load measured in megawatts (MW) |
 
-The `PJME_MW` column is the target variable that the model aims to predict.
+The `PJME_MW` column is the target variable that our model aims to predict.
 
-**Image 02 — Dataset Preview**
+## 6. Data Exploration and Preparation
 
-> Add a screenshot showing the first rows of the dataset using `df.head()`.
-
-![Dataset Preview](pics/02-dataset.png)
-
-## 6. Exploratory Data Analysis (EDA)
-
-Before working with Azure, we created a Jupyter Notebook to explore the dataset and prepare the different stages of the Machine Learning pipeline.
-
-This phase helps us understand the data and identify potential quality issues before training the model.
+Before working with Azure, we created a Jupyter Notebook to explore the dataset and prepare the Machine Learning workflow.
 
 The main tasks include:
 
-- Inspecting the dataset structure.
+- Understanding the dataset structure.
 - Checking data types.
 - Identifying missing values.
 - Detecting duplicate records.
-- Analyzing electricity consumption over time.
-- Identifying temporal patterns and trends.
+- Analyzing temporal patterns.
+- Preparing the features required for model training.
 
-**Image 03 — Exploratory Data Analysis**
+The notebook serves as an experimental environment before implementing the final pipeline in Azure Machine Learning.
 
-> Add a chart showing electricity consumption over time.
-
-![Exploratory Data Analysis](pics/03-eda.png)
-
-## 7. Azure Infrastructure
-
-### 7.1. Azure Data Lake Storage Gen2
+## 7. Azure Data Lake Storage Gen2
 
 Azure Data Lake Storage Gen2 is a cloud storage service designed to store and organize large amounts of data.
 
-For this project, we created an Azure Storage Account with the Hierarchical Namespace option enabled.
+In this project, we created an Azure Storage Account with the Hierarchical Namespace option enabled, allowing us to organize data into directories.
 
-This option allows us to organize files into a directory structure.
+### Storage Account
 
-**Image 04 — Storage Account**
+**Screenshot to add:** Azure Storage Account configuration with Hierarchical Namespace enabled.
 
-> Add a screenshot of the Storage Account configuration with Hierarchical Namespace enabled.
-
-![Storage Account](pics/04-storage-account.png)
+![Storage Account](pics/storage-account.png)
 
 ### Storage Containers
 
@@ -146,7 +118,7 @@ We created two containers:
 - **Source Container:** Stores the original dataset.
 - **Target Container:** Stores the data transferred by Azure Data Factory.
 
-The target data is organized using the following structure:
+The destination data is organized using the following directory structure:
 
 ```text
 target/
@@ -156,100 +128,86 @@ target/
             └── data.csv
 ```
 
-This organization makes data easier to locate, manage, and process.
+This structure facilitates data management, accessibility, and organization.
 
-**Image 05 — Storage Containers**
+**Screenshot to add:** Source and target containers with the hierarchical directory structure.
 
-> Add a screenshot showing the source and target containers and the hierarchical folder structure.
+![Storage Containers](pics/storage-containers.png)
 
-![Storage Containers](pics/05-containers.png)
-
-### 7.2. Azure Data Factory
+## 8. Azure Data Factory
 
 Azure Data Factory (ADF) is a cloud-based data integration and orchestration service.
 
-In this project, we use ADF to automate the transfer of data from the source container to the target container.
+In this project, we use ADF to transfer data from the source container to the target container and organize files according to a dynamic date-based path.
 
-The main components are:
+### Main Components
 
 | Component | Purpose |
 |---|---|
 | Pipeline | Organizes and executes activities |
 | Activity | Performs a specific operation |
-| Linked Service | Defines a connection to an external resource |
+| Linked Service | Defines connections to external resources |
 | Dataset | Describes the location and format of data |
 | Integration Runtime | Provides the integration infrastructure |
 | Copy Data | Transfers data between sources and destinations |
 
 ### Linked Service
 
-A Linked Service establishes the connection between Azure Data Factory and the Azure Storage Account.
+The Linked Service establishes a connection between Azure Data Factory and the Azure Storage Account.
 
-**Image 06 — Linked Service Configuration**
+**Screenshot to add:** Linked Service configuration in Azure Data Factory.
 
-> Add a screenshot showing the Linked Service configuration.
-
-![Linked Service](pics/06-linked-service.png)
+![Linked Service](pics/linked-service.png)
 
 ### Data Ingestion Pipeline
 
-We created a pipeline using the Copy Data activity to transfer the CSV file from the source container to the target container.
+We created a pipeline using the Copy Data activity to transfer the CSV file between the two storage containers.
 
-A dynamic path is used to organize the destination files by year, month, and day.
+A dynamic destination path organizes the data by year, month, and day.
 
-**Image 07 — Azure Data Factory Pipeline**
+**Screenshot to add:** Azure Data Factory pipeline showing the Copy Data activity.
 
-> Add a screenshot showing the ADF pipeline and the Copy Data activity.
-
-![ADF Pipeline](pics/07-adf-pipeline.png)
+![ADF Pipeline](pics/adf-pipeline.png)
 
 ### Pipeline Monitoring
 
-Azure Data Factory provides monitoring tools to track pipeline executions and identify potential errors.
+Azure Data Factory provides monitoring tools to track pipeline executions and identify errors.
 
-**Image 08 — Pipeline Execution**
+**Screenshot to add:** Successful pipeline execution in the Monitor section.
 
-> Add a screenshot of a successful pipeline execution from the Monitor section.
+![ADF Monitoring](pics/adf-monitoring.png)
 
-![ADF Monitoring](pics/08-adf-monitoring.png)
-
-## 8. Azure Machine Learning
+## 9. Azure Machine Learning
 
 Azure Machine Learning is a cloud service that allows developers and data scientists to build, train, evaluate, register, and deploy Machine Learning models.
 
-In this project, we use Azure ML Designer to create our Machine Learning pipelines visually.
+In this project, we use Azure ML Designer to create and execute our Machine Learning pipelines.
 
-### 8.1. Datastore
+### 9.1. Datastore
 
 A Datastore provides a connection between Azure Machine Learning and an external storage service.
 
-In our project, it connects the Azure ML workspace to the Azure Storage Account containing the processed data.
+We use it to access the data stored in Azure Data Lake Storage Gen2 without manually configuring the storage connection for every pipeline.
 
-**Image 09 — Datastore Configuration**
+**Screenshot to add:** Datastore configuration in Azure Machine Learning.
 
-> Add a screenshot showing the Datastore configuration in Azure Machine Learning.
+![Datastore](pics/datastore.png)
 
-![Datastore](pics/09-datastore.png)
+### 9.2. Data Asset
 
-### 8.2. Data Asset
+A Data Asset is a registered data resource that can be reused across different Machine Learning experiments and pipelines.
 
-A Data Asset is a registered data resource in Azure Machine Learning.
+In this project, it references the `data.csv` file stored in the target container.
 
-It allows us to reference and reuse data across multiple experiments and pipelines.
+**Screenshot to add:** Registered Data Asset in Azure Machine Learning.
 
-In this project, the Data Asset references the `data.csv` file stored in the target container.
+![Data Asset](pics/data-asset.png)
 
-**Image 10 — Data Asset**
-
-> Add a screenshot showing the registered Data Asset.
-
-![Data Asset](pics/10-data-asset.png)
-
-### 8.3. Compute Cluster
+### 9.3. Compute Cluster
 
 A Compute Cluster provides the computing resources required to execute Machine Learning pipelines.
 
-The following configuration was used:
+We used the following configuration:
 
 | Parameter | Value |
 |---|---|
@@ -264,21 +222,17 @@ The following configuration was used:
 
 Setting the minimum number of nodes to zero helps reduce compute costs when the cluster is not in use.
 
-**Image 11 — Compute Cluster**
+**Screenshot to add:** Compute Cluster configuration in Azure Machine Learning.
 
-> Add a screenshot showing the Compute Cluster configuration.
+![Compute Cluster](pics/compute-cluster.png)
 
-![Compute Cluster](pics/11-compute-cluster.png)
-
-## 9. Training Pipeline
+## 10. Azure ML Designer — Training Pipeline
 
 Azure ML Designer provides a visual interface for building Machine Learning pipelines using predefined components and custom scripts.
 
-### 9.1. Data Preprocessing
+### 10.1. Data Preprocessing
 
-Data preprocessing consists of cleaning and preparing the raw dataset before training the model.
-
-The main components used include:
+The preprocessing phase consists of cleaning and preparing the dataset before training the model.
 
 | Component | Purpose |
 |---|---|
@@ -286,19 +240,13 @@ The main components used include:
 | Clean Missing Data | Handle missing values |
 | Remove Duplicate Rows | Remove duplicate records |
 | Edit Metadata | Correct data types |
-| Execute Python Script | Apply custom transformations |
+| Execute Python Script | Apply custom data transformations |
 
-**Image 12 — Data Preprocessing**
+### 10.2. Feature Engineering
 
-> Add a screenshot showing the data preprocessing components connected in Azure ML Designer.
+Feature Engineering transforms raw data into meaningful features that help the model identify patterns.
 
-![Data Preprocessing](pics/12-preprocessing.png)
-
-### 9.2. Feature Engineering
-
-Feature Engineering consists of transforming raw data into meaningful features that help the model identify patterns.
-
-From the `Datetime` column, temporal features can be extracted, such as:
+Temporal features can be extracted from the `Datetime` column, such as:
 
 - Year
 - Month
@@ -306,48 +254,30 @@ From the `Datetime` column, temporal features can be extracted, such as:
 - Hour
 - Day of the week
 
-We use the Execute Python Script component to implement custom feature engineering operations.
+The Execute Python Script component is used to implement custom transformations.
 
-**Image 13 — Feature Engineering**
-
-> Add a screenshot showing the Python script used for feature engineering.
-
-![Feature Engineering](pics/13-feature-engineering.png)
-
-### 9.3. Data Splitting
+### 10.3. Data Splitting
 
 The dataset is divided into two subsets:
 
 - **Training Set:** Used to train the model.
 - **Test Set:** Used to evaluate the model on unseen data.
 
-Since this project involves time series data, the split should respect chronological order to prevent data leakage.
+Since the project involves time series data, the split should respect chronological order to prevent data leakage.
 
-**Image 14 — Data Splitting**
+### 10.4. Model Training
 
-> Add a screenshot showing the components used to separate training and testing data.
-
-![Data Splitting](pics/14-data-splitting.png)
-
-### 9.4. Model Training
-
-We selected Linear Regression because the objective is to predict a continuous numerical value.
+We selected Linear Regression to predict electricity consumption as a continuous numerical value.
 
 The Train Model component receives the selected algorithm and the training dataset.
 
-The `PJME_MW` column is selected as the target variable.
+The target column is `PJME_MW`.
 
-**Image 15 — Model Training**
-
-> Add a screenshot showing the Linear Regression and Train Model components, including the selected target column.
-
-![Model Training](pics/15-model-training.png)
-
-### 9.5. Model Evaluation
+### 10.5. Model Evaluation
 
 The Score Model component generates predictions using the trained model and the test dataset.
 
-The Evaluate Model component compares the predicted values with the actual values.
+The Evaluate Model component compares predicted values with actual values.
 
 The main evaluation metrics are:
 
@@ -357,23 +287,19 @@ The main evaluation metrics are:
 | RMSE | Root Mean Squared Error |
 | R² | Coefficient of Determination |
 
-MAE and RMSE measure prediction errors, while R² measures how well the model explains the variability of the target.
+**Screenshot to add:** Evaluation metrics generated by the Evaluate Model component in Azure ML Designer.
 
-**Image 16 — Model Evaluation**
+![Model Evaluation](pics/model-evaluation.png)
 
-> Add a screenshot showing the actual evaluation metrics generated by Azure ML.
+### 10.6. Final Training Pipeline
 
-![Model Evaluation](pics/16-model-evaluation.png)
-
-### 9.6. Final Training Pipeline
-
-The final Training Pipeline combines data preprocessing, feature engineering, model training, prediction, and evaluation.
+The final pipeline combines all the components required for data preparation, model training, prediction, and evaluation.
 
 ```text
 Data Asset
     |
     v
-Data Cleaning
+Data Preprocessing
     |
     v
 Feature Engineering
@@ -391,13 +317,11 @@ Score Model
 Evaluate Model
 ```
 
-**Image 17 — Final Training Pipeline**
+**Screenshot to add:** Complete Training Pipeline in Azure ML Designer.
 
-> Add a complete screenshot of the Training Pipeline in Azure ML Designer, showing all connected components.
+![Training Pipeline](pics/training-pipeline.png)
 
-![Training Pipeline](pics/17-training-pipeline.png)
-
-## 10. Model Registration
+## 11. Model Registration
 
 After training and evaluating the model, it is registered in Azure Machine Learning.
 
@@ -405,28 +329,21 @@ Suggested model name:
 
 `forecasting_model_v1`
 
-Model registration allows us to:
+Model registration allows us to store the trained model, manage its versions, and reuse it without repeating the training process.
 
-- Store the trained model.
-- Manage model versions.
-- Reuse the model without retraining it.
-- Prepare the model for future deployment.
+**Screenshot to add:** Registered model showing its name and version.
 
-**Image 18 — Registered Model**
+![Registered Model](pics/registered-model.png)
 
-> Add a screenshot showing the registered model, its name, and version.
-
-![Registered Model](pics/18-registered-model.png)
-
-## 11. Inference Pipeline
+## 12. Inference Pipeline
 
 An Inference Pipeline uses an already trained model to generate predictions on new data without retraining the model.
 
-The pipeline is created from the Training Pipeline using the following option:
+The pipeline is created from the Training Pipeline using:
 
 `Create inference pipeline → Real-time inference pipeline`
 
-The inference workflow keeps the necessary preprocessing, feature engineering, and prediction components.
+The inference pipeline retains the necessary data preparation, feature engineering, and prediction components.
 
 ```text
 New Data
@@ -444,67 +361,39 @@ Score Model <--- Trained Model
 Electricity Consumption Prediction
 ```
 
-The same transformations used during training must also be applied during inference.
+The transformations applied during inference must match those used during training.
 
-If the model uses lag features or rolling statistics, the required historical observations must also be provided.
+If the model uses lag features or rolling statistics, the required historical observations must also be available during inference.
 
-**Image 19 — Inference Pipeline**
+**Screenshot to add:** Complete Inference Pipeline in Azure ML Designer.
 
-> Add a complete screenshot of the Inference Pipeline in Azure ML Designer.
+![Inference Pipeline](pics/inference-pipeline.png)
 
-![Inference Pipeline](pics/19-inference-pipeline.png)
-
-### 11.1. Prediction Results
-
-The Score Model component generates predictions based on new input data.
-
-After a successful pipeline execution, the prediction results can be accessed through the Scored Dataset output.
-
-The `Scored Labels` column contains the predicted electricity consumption values.
-
-**Image 20 — Prediction Results**
-
-> Add a screenshot showing the prediction results and the Scored Labels column.
-
-![Prediction Results](pics/20-predictions.png)
-
-## 12. Project Structure
+## 13. Project Structure
 
 ```text
 electricity-forecasting-azure/
-|
 ├── data/
 │   └── data.csv
-|
 ├── notebooks/
 │   └── exploration.ipynb
-|
 ├── pics/
-│   ├── 01-architecture.png
-│   ├── 02-dataset.png
-│   ├── 03-eda.png
-│   ├── 04-storage-account.png
-│   ├── 05-containers.png
-│   ├── 06-linked-service.png
-│   ├── 07-adf-pipeline.png
-│   ├── 08-adf-monitoring.png
-│   ├── 09-datastore.png
-│   ├── 10-data-asset.png
-│   ├── 11-compute-cluster.png
-│   ├── 12-preprocessing.png
-│   ├── 13-feature-engineering.png
-│   ├── 14-data-splitting.png
-│   ├── 15-model-training.png
-│   ├── 16-model-evaluation.png
-│   ├── 17-training-pipeline.png
-│   ├── 18-registered-model.png
-│   ├── 19-inference-pipeline.png
-│   └── 20-predictions.png
-|
+│   ├── storage-account.png
+│   ├── storage-containers.png
+│   ├── linked-service.png
+│   ├── adf-pipeline.png
+│   ├── adf-monitoring.png
+│   ├── datastore.png
+│   ├── data-asset.png
+│   ├── compute-cluster.png
+│   ├── model-evaluation.png
+│   ├── training-pipeline.png
+│   ├── registered-model.png
+│   └── inference-pipeline.png
 └── README.md
 ```
 
-## 13. Future Improvements
+## 14. Future Improvements
 
 - Compare multiple regression algorithms.
 - Improve temporal feature engineering.
@@ -513,12 +402,12 @@ electricity-forecasting-azure/
 - Automate pipeline execution.
 - Deploy the model using an Azure Online Endpoint.
 - Build a dashboard for electricity consumption predictions.
-- Monitor model performance and data drift.
+- Monitor model performance in production.
 
-## 14. Conclusion
+## 15. Conclusion
 
 This project demonstrates an end-to-end Machine Learning workflow using Microsoft Azure.
 
 Azure Data Factory handles data ingestion and orchestration, Azure Data Lake Storage Gen2 provides structured data storage, and Azure Machine Learning manages model training, evaluation, registration, and inference.
 
-The project demonstrates how Data Engineering and Machine Learning can work together to build a cloud-based predictive solution.
+The project demonstrates how Data Engineering and Machine Learning work together to build a cloud-based predictive solution.
